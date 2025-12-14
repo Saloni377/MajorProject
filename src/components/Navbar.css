@@ -1,0 +1,232 @@
+/* =======================
+   GLOBAL RESET
+======================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+  font-family: Arial, sans-serif;
+}
+
+/* =======================
+   NAVBAR CONTAINER
+======================= */
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  padding: 0 32px;
+
+  display: flex;
+  align-items: center;
+
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  z-index: 1000;
+}
+
+
+/* =======================
+   LOGO
+======================= */
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1d2671;
+  white-space: nowrap;
+}
+
+/* =======================
+   AUTH BUTTONS (LEFT)
+======================= */
+.auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.auth .login,
+.auth .register {
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+/* Login */
+.auth .login {
+  border: 1px solid #1d2671;
+  background: transparent;
+  color: #1d2671;
+}
+
+.auth .login:hover {
+  background: #1d2671;
+  color: #fff;
+}
+
+/* Register */
+.auth .register {
+  border: none;
+  background: #1d2671;
+  color: #fff;
+}
+
+.auth .register:hover {
+  opacity: 0.9;
+}
+
+/* =======================
+   NAV LINKS
+======================= */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  margin: 0 auto;   /* 🔥 THIS centers the nav */
+  white-space: nowrap;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  position: relative;
+  padding: 6px 0;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: #1d2671;
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* =======================
+   MOBILE AUTH (MENU)
+======================= */
+.auth-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 0 20px;
+}
+
+.auth-mobile .login,
+.auth-mobile .register {
+  width: 100%;
+  font-size: 14px;
+  padding: 10px 0;
+  text-align: center;
+}
+
+/* =======================
+   HAMBURGER MENU
+======================= */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  margin-left: auto; /* keeps it on right */
+}
+
+.hamburger span {
+  width: 22px;
+  height: 2px;
+  background: #1d2671;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* =======================
+   RESPONSIVE STYLES
+======================= */
+@media (max-width: 900px) {
+  .nav-links {
+    position: fixed;
+    top: 80px;
+    left: -100vw;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100vh - 80px);
+    background: rgba(255, 255, 255, 0.97);
+    padding-top: 20px;
+    gap: 20px;
+    overflow-y: auto;
+    transition: left 0.3s ease;
+    z-index: 999;
+  }
+
+  .nav-links.open {
+    left: 0;
+  }
+
+  .auth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+  .auth-mobile {
+    display: flex;
+  }
+
+ .hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+}
+
+@media (max-width: 500px) {
+  .logo {
+    font-size: 18px;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+  }
+
+  .auth-mobile .login,
+  .auth-mobile .register {
+    font-size: 13px;
+    padding: 8px 0;
+  }
+}

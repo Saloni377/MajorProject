@@ -1,0 +1,11 @@
+/* App-level layout */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Optional wrapper for page content (below navbar) */
+.page {
+  padding-top: 80px; /* height of navbar */
+}
