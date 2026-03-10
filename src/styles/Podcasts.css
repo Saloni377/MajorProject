@@ -1,78 +1,85 @@
 .podcasts {
   width: 100%;
-  background: #f9fafb;
-  padding: 100px 0;
+  padding: 24px 0 56px;
 }
 
 .podcasts-container {
-  max-width: 1200px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 40px;
 }
 
-/* Header */
 .podcasts-header {
   max-width: 800px;
-  margin-bottom: 50px;
+  margin-bottom: 34px;
 }
 
 .podcasts-header h2 {
-  font-size: 36px;
-  color: #1d2671;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  color: var(--brand-strong);
 }
 
 .podcasts-header p {
   margin-top: 12px;
-  color: #444;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
-/* Grid */
 .podcast-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 30px;
+  gap: 18px;
 }
 
-/* Card */
 .podcast-card {
-  background: #ffffff;
+  background: var(--surface);
   padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-  transition: transform 0.3s ease;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease;
 }
 
 .podcast-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-3px);
 }
 
 .podcast-icon {
-  font-size: 32px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(11, 79, 108, 0.22);
+  color: var(--brand);
+  font-size: 0.9rem;
+  font-weight: 700;
   margin-bottom: 12px;
 }
 
 .podcast-card h3 {
-  color: #1d2671;
+  color: var(--brand-strong);
   margin-bottom: 10px;
 }
 
 .podcast-card p {
-  font-size: 14px;
-  color: #555;
+  font-size: 0.98rem;
   line-height: 1.5;
 }
 
 .podcast-meta {
   display: block;
   margin-top: 14px;
-  font-size: 13px;
-  color: #777;
+  font-size: 0.87rem;
+  color: var(--brand);
+  font-weight: 600;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .podcasts-container {
     padding: 0 24px;
+  }
+
+  .podcasts {
+    padding: 14px 0 42px;
   }
 }

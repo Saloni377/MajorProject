@@ -1,52 +1,28 @@
-/* =======================
-   GLOBAL RESET
-======================= */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  overflow-x: hidden;
-  font-family: Arial, sans-serif;
-}
-
-/* =======================
-   NAVBAR CONTAINER
-======================= */
-
 .navbar {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 80px;
-  padding: 0 32px;
-
+  height: 74px;
+  padding: 0 40px;
   display: flex;
   align-items: center;
-
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   z-index: 1000;
 }
 
-
-/* =======================
-   LOGO
-======================= */
 .logo {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1d2671;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--brand-strong);
   white-space: nowrap;
+  margin-right: 24px;
 }
 
-/* =======================
-   AUTH BUTTONS (LEFT)
-======================= */
 .auth {
   display: flex;
   align-items: center;
@@ -56,67 +32,63 @@ body {
 
 .auth .login,
 .auth .register {
-  padding: 6px 14px;
-  font-size: 13px;
+  padding: 9px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
   border-radius: 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   text-align: center;
 }
 
-/* Login */
 .auth .login {
-  border: 1px solid #1d2671;
+  border: 1px solid var(--line);
   background: transparent;
-  color: #1d2671;
+  color: var(--brand-strong);
 }
 
 .auth .login:hover {
-  background: #1d2671;
-  color: #fff;
+  border-color: var(--brand);
+  background: rgba(0, 0, 0, 0.05);
 }
 
-/* Register */
 .auth .register {
-  border: none;
-  background: #1d2671;
+  border: 1px solid transparent;
+  background: var(--brand);
   color: #fff;
 }
 
 .auth .register:hover {
-  opacity: 0.9;
+  background: var(--brand-strong);
 }
 
-/* =======================
-   NAV LINKS
-======================= */
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
-
-  margin: 0 auto;   /* 🔥 THIS centers the nav */
+  gap: 22px;
+  margin-right: auto;
   white-space: nowrap;
 }
 
 .nav-links a {
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
   position: relative;
-  padding: 6px 0;
+  padding: 6px 1px;
 }
 
 .nav-links a::after {
   content: "";
   position: absolute;
   left: 0;
-  bottom: 0;
+  bottom: -8px;
   width: 0;
   height: 2px;
-  background: #1d2671;
-  transition: width 0.3s ease;
+  background: var(--brand);
+  transition: width 0.25s ease;
 }
 
 .nav-links a:hover::after,
@@ -124,9 +96,10 @@ body {
   width: 100%;
 }
 
-/* =======================
-   MOBILE AUTH (MENU)
-======================= */
+.nav-links a.active {
+  color: var(--brand-strong);
+}
+
 .auth-mobile {
   display: none;
   flex-direction: column;
@@ -138,26 +111,24 @@ body {
 .auth-mobile .login,
 .auth-mobile .register {
   width: 100%;
-  font-size: 14px;
+  font-size: 0.95rem;
   padding: 10px 0;
   text-align: center;
+  text-decoration: none;
 }
 
-/* =======================
-   HAMBURGER MENU
-======================= */
 .hamburger {
   display: none;
   flex-direction: column;
   gap: 4px;
   cursor: pointer;
-  margin-left: auto; /* keeps it on right */
+  margin-left: 18px;
 }
 
 .hamburger span {
-  width: 22px;
+  width: 24px;
   height: 2px;
-  background: #1d2671;
+  background: var(--brand-strong);
   transition: all 0.3s ease;
 }
 
@@ -170,22 +141,26 @@ body {
 }
 
 .hamburger.active span:nth-child(3) {
-  transform: rotate(-45deg) translate(5px, -5px);
+  transform: rotate(-45deg) translate(4px, -4px);
 }
 
-/* =======================
-   RESPONSIVE STYLES
-======================= */
 @media (max-width: 900px) {
+  .navbar {
+    padding: 0 20px;
+    height: 68px;
+  }
+
   .nav-links {
     position: fixed;
-    top: 80px;
+    top: 68px;
     left: -100vw;
     flex-direction: column;
+    align-items: flex-start;
     width: 100%;
-    height: calc(100vh - 80px);
-    background: rgba(255, 255, 255, 0.97);
-    padding-top: 20px;
+    height: calc(100vh - 68px);
+    background: rgba(255, 255, 255, 0.98);
+    border-top: 1px solid var(--line);
+    padding: 22px 24px;
     gap: 20px;
     overflow-y: auto;
     transition: left 0.3s ease;
@@ -197,36 +172,30 @@ body {
   }
 
   .auth {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+    display: none;
+  }
 
   .auth-mobile {
     display: flex;
   }
 
- .hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 4px;
-  cursor: pointer;
-}
-
+  .hamburger {
+    display: flex;
+  }
 }
 
 @media (max-width: 500px) {
   .logo {
-    font-size: 18px;
+    font-size: 1rem;
   }
 
   .nav-links a {
-    font-size: 13px;
+    font-size: 0.92rem;
   }
 
   .auth-mobile .login,
   .auth-mobile .register {
-    font-size: 13px;
+    font-size: 0.9rem;
     padding: 8px 0;
   }
 }

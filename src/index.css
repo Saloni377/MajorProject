@@ -1,18 +1,55 @@
-/* GLOBAL RESET */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --surface-soft: #ececec;
+  --text: #101010;
+  --muted: #5a5a5a;
+  --line: #d3d3d3;
+  --brand: #111111;
+  --brand-strong: #000000;
+  --accent: #2f2f2f;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  --radius-lg: 20px;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
+html,
+body,
+#root {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
-  font-family: system-ui, Arial, sans-serif;
-  background-color: #ffffff; /* REMOVE BLACK */
-  color: #333;
-  overflow-x: hidden; /* 🔥 KEY LINE */
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 8% 8%, rgba(0, 0, 0, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 14%, rgba(0, 0, 0, 0.06), transparent 32%),
+    var(--bg);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.logo {
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+p {
+  color: var(--muted);
+}
+
+a {
+  color: inherit;
 }

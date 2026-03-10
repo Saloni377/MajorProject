@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import "./Navbar.css";
 
 export default function Navbar() {
@@ -12,27 +12,27 @@ export default function Navbar() {
       <div className="logo">AI Wellness</div>
 
       <nav className={`nav-links ${menuOpen ? "open" : ""}`}>
-        <Link to="/" onClick={() => setMenuOpen(false)}>Home</Link>
-        <Link to="/about" onClick={() => setMenuOpen(false)}>About Us</Link>
-        <Link to="/features" onClick={() => setMenuOpen(false)}>Features</Link>
-        <Link to="/podcasts" onClick={() => setMenuOpen(false)}>Podcasts</Link>
-        <Link to="/reports" onClick={() => setMenuOpen(false)}>News & Reports</Link>
+        <NavLink to="/" onClick={() => setMenuOpen(false)}>Home</NavLink>
+        <NavLink to="/about" onClick={() => setMenuOpen(false)}>About</NavLink>
+        <NavLink to="/features" onClick={() => setMenuOpen(false)}>Features</NavLink>
+        <NavLink to="/podcasts" onClick={() => setMenuOpen(false)}>Podcasts</NavLink>
+        <NavLink to="/reports" onClick={() => setMenuOpen(false)}>Reports</NavLink>
 
         {/* ✅ MOBILE AUTH BUTTONS */}
         <div className="auth-mobile">
           <Link to="/login" onClick={() => setMenuOpen(false)} className="login">
-            Login
+            Sign In
           </Link>
           <Link to="/register" onClick={() => setMenuOpen(false)} className="register">
-            Register
+            Create Account
           </Link>
         </div>
       </nav>
 
       {/* DESKTOP AUTH */}
       <div className="auth">
-        <Link to="/login" className="login">Login</Link>
-        <Link to="/register" className="register">Register</Link>
+        <Link to="/login" className="login">Sign In</Link>
+        <Link to="/register" className="register">Create Account</Link>
       </div>
 
       <div

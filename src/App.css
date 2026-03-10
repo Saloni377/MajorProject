@@ -1,11 +1,70 @@
-/* App-level layout */
-
 #root {
   width: 100%;
   min-height: 100vh;
 }
 
-/* Optional wrapper for page content (below navbar) */
 .page {
-  padding-top: 80px; /* height of navbar */
+  padding-top: 92px;
+}
+
+.page-no-nav {
+  padding-top: 0;
+}
+
+.auth-page {
+  min-height: calc(100vh - 92px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.auth-form {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-page h1 {
+  margin-bottom: 18px;
+  text-align: center;
+  color: var(--brand-strong);
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 0.98rem;
+  outline: none;
+}
+
+.auth-form input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+
+.auth-form button {
+  margin-top: 4px;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 16px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.auth-form button:hover {
+  background: var(--brand-strong);
+  transform: translateY(-1px);
 }

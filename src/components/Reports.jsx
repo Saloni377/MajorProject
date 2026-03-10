@@ -23,7 +23,7 @@ export default function News() {
               Highlights the rising impact of workplace stress on mental health
               and the importance of early detection and preventive care.
             </p>
-            <span className="news-source">Source: World Health Organization</span>
+            <span className="news-source">World Health Organization</span>
           </div>
 
           <div className="news-card">
@@ -33,7 +33,7 @@ export default function News() {
               Explores how artificial intelligence is transforming mental health
               assessment, monitoring, and personalized care.
             </p>
-            <span className="news-source">Source: HealthTech Research</span>
+            <span className="news-source">HealthTech Research</span>
           </div>
 
           <div className="news-card">
@@ -43,7 +43,7 @@ export default function News() {
               Discusses how early identification of stress can prevent burnout,
               anxiety disorders, and long-term health issues.
             </p>
-            <span className="news-source">Source: Mental Wellness Journal</span>
+            <span className="news-source">Mental Wellness Journal</span>
           </div>
         </div>
 
