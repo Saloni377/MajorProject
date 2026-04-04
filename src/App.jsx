@@ -12,6 +12,7 @@ import AuthModal from "./components/AuthModal";
 import UserDashboard from "./components/UserDashboard";
 import AnalysisPage from "./components/AnalysisPage";
 import HistoryTrendsPage from "./components/HistoryTrendsPage";
+import SettingsPage from "./components/SettingsPage";
 import { isAuthenticated } from "./services/authService";
 import "./styles/Features.css";
 
@@ -29,7 +30,7 @@ function AppRoutes() {
   const backgroundLocation = state?.backgroundLocation;
   const routeLocation = backgroundLocation || location;
 
-  const hideNavbar = ["/dashboard", "/analysis", "/history-trends"].includes(routeLocation.pathname);
+  const hideNavbar = ["/dashboard", "/analysis", "/history-trends", "/settings"].includes(routeLocation.pathname);
 
   return (
     <>
@@ -66,6 +67,14 @@ function AppRoutes() {
           element={(
             <ProtectedRoute>
               <HistoryTrendsPage />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path="/settings"
+          element={(
+            <ProtectedRoute>
+              <SettingsPage />
             </ProtectedRoute>
           )}
         />

@@ -1,0 +1,357 @@
+.settings-page {
+  background:
+    radial-gradient(circle at top left, rgba(107, 136, 255, 0.18), transparent 30%),
+    radial-gradient(circle at top right, rgba(131, 220, 255, 0.16), transparent 28%),
+    linear-gradient(180deg, #f5f8ff 0%, #edf3ff 100%);
+}
+
+.settings-content {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-topbar {
+  margin-bottom: 2px;
+}
+
+.settings-card {
+  border-radius: 16px;
+  border: 1px solid #d8e3f8;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 24px rgba(41, 64, 120, 0.08);
+  padding: 12px 14px;
+}
+
+.settings-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.settings-card-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #314673;
+}
+
+.settings-pill {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f75e2, #4f67d8);
+  color: #fff;
+  font-weight: 700;
+  height: 32px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.settings-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #88a6ff, #5c7ce4);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.settings-profile h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.settings-profile p {
+  margin: 2px 0 0;
+  color: #7885a5;
+  font-size: 0.84rem;
+}
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 10px;
+}
+
+.settings-field {
+  border: 1px solid #dce5f7;
+  border-radius: 10px;
+  background: #f8faff;
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  color: #526488;
+  font-size: 0.88rem;
+}
+
+.settings-field-block {
+  height: auto;
+  min-height: 58px;
+  padding: 8px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.settings-field-block span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6a7897;
+}
+
+.settings-field-block input {
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: #3e537d;
+  outline: none;
+  padding: 0;
+}
+
+.settings-field-block input::placeholder {
+  color: #9aa7c1;
+}
+
+.settings-field-block input[readonly] {
+  font-weight: 700;
+}
+
+.settings-link {
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.settings-save {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #466adc, #4d78df);
+  color: #fff;
+  height: 36px;
+  padding: 0 14px;
+  justify-self: end;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-save:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.settings-password-error,
+.settings-password-message {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+}
+
+.settings-password-error {
+  color: #aa3342;
+}
+
+.settings-password-message {
+  color: #216a43;
+}
+
+.settings-toggles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.settings-toggle-row {
+  border-top: 1px solid #edf1fb;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-toggle-row strong {
+  display: block;
+  font-size: 0.94rem;
+  color: #334974;
+}
+
+.settings-toggle-row small {
+  display: block;
+  color: #7482a3;
+  font-size: 0.8rem;
+  margin-top: 3px;
+}
+
+.settings-toggle {
+  width: 40px;
+  height: 22px;
+  border: none;
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+
+.settings-toggle span {
+  position: absolute;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.settings-toggle.on {
+  background: #4b6fe1;
+}
+
+.settings-toggle.on span {
+  left: 20px;
+}
+
+.settings-toggle.off {
+  background: #c6d1ec;
+}
+
+.settings-toggle.off span {
+  left: 4px;
+}
+
+.settings-feedback-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.settings-feedback-label {
+  margin: 0 0 6px;
+  color: #526488;
+  font-size: 0.86rem;
+}
+
+.settings-stars {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.settings-star-btn {
+  border: none;
+  background: transparent;
+  color: #c7d2eb;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+
+.settings-star-btn.active {
+  color: #f0b541;
+}
+
+.settings-feedback-row textarea {
+  height: 42px;
+  resize: none;
+  border: 1px solid #dce5f7;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  color: #526488;
+}
+
+.settings-submit {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #466adc, #4d78df);
+  color: #fff;
+  height: 36px;
+  padding: 0 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.settings-submit-error {
+  margin: 8px 0 0;
+  color: #aa3342;
+  font-size: 0.86rem;
+}
+
+.settings-review-list {
+  margin-top: 12px;
+  border-top: 1px solid #edf1fb;
+  padding-top: 10px;
+}
+
+.settings-review-list h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: #334974;
+}
+
+.settings-review-empty {
+  margin: 0;
+  color: #7482a3;
+  font-size: 0.86rem;
+}
+
+.settings-review-item {
+  padding: 8px 0;
+  border-top: 1px dashed #e9eefb;
+}
+
+.settings-review-item:first-of-type {
+  border-top: none;
+}
+
+.settings-review-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.settings-review-meta strong {
+  color: #f0b541;
+  letter-spacing: 1px;
+  font-size: 0.9rem;
+}
+
+.settings-review-meta span {
+  color: #7b88a6;
+  font-size: 0.8rem;
+}
+
+.settings-review-item p {
+  margin: 0;
+  color: #4d5f85;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 900px) {
+  .settings-form-grid,
+  .settings-toggles-grid,
+  .settings-feedback-row {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-save,
+  .settings-submit {
+    justify-self: start;
+  }
+}

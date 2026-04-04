@@ -16,6 +16,15 @@
 	gap: 22px;
 }
 
+.history-sidebar {
+	background: #f6f9ff;
+	border-right: 1px solid #dce5f8;
+	padding: 24px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
 .dashboard-brand {
 	display: flex;
 	align-items: center;
@@ -43,6 +52,11 @@
 }
 
 .dashboard-nav {
+	display: grid;
+	gap: 8px;
+}
+
+.history-nav {
 	display: grid;
 	gap: 8px;
 }
@@ -115,26 +129,65 @@
 	justify-content: space-between;
 	align-items: center;
 	gap: 14px;
+	padding: 10px 12px;
+	border: 1px solid rgba(204, 218, 247, 0.9);
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.78);
+	backdrop-filter: blur(10px);
+	box-shadow: 0 12px 30px rgba(44, 60, 115, 0.08);
+	flex-wrap: wrap;
 }
 
 .dashboard-header h1 {
-	font-size: 2rem;
-	margin-bottom: 4px;
+	font-size: 1.15rem;
+	margin: 0;
 }
 
 .dashboard-header p {
+	margin: 2px 0 0;
 	color: #6e7e9b;
+	font-size: 0.88rem;
 }
 
 .dashboard-actions {
 	display: flex;
 	gap: 10px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.dashboard-secondary-btn,
+.dashboard-primary-btn {
+	border-radius: 12px;
+	padding: 0 14px;
+	height: 34px;
+	font-weight: 700;
+	border: 1px solid #d6e0f7;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.92rem;
+}
+
+.dashboard-secondary-btn {
+	background: #fff;
+	color: #39507c;
+}
+
+.dashboard-primary-btn {
+	background: linear-gradient(135deg, #4466cc, #4d77e0);
+	color: #fff;
+	border-color: #4466cc;
+	box-shadow: 0 10px 20px rgba(60, 87, 174, 0.18);
 }
 
 .dashboard-actions button,
 .dashboard-actions a {
-	border-radius: 10px;
-	padding: 10px 14px;
+	height: 34px;
+	padding: 0 14px;
+	border-radius: 12px;
 	font-weight: 700;
 	border: 1px solid #d8e2f7;
 	cursor: pointer;

@@ -127,3 +127,74 @@ export async function saveStressInputs(payload) {
 
   return data;
 }
+
+export async function fetchUserReviews(limit = 10) {
+  const session = getAuthSession();
+  if (!session?.token) {
+    throw new Error("Not authenticated");
+  }
+
+  const params = new URLSearchParams();
+  if (limit) {
+    params.set("limit", String(limit));
+  }
+
+  const response = await fetch(`${API_PREFIX}/users/reviews?${params.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${session.token}`
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to load reviews");
+  }
+
+  return data;
+}
+
+export async function submitUserReview(payload) {
+  const session = getAuthSession();
+  if (!session?.token) {
+    throw new Error("Not authenticated");
+  }
+
+  const response = await fetch(`${API_PREFIX}/users/reviews`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.token}`
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to submit review");
+  }
+
+  return data;
+}
+
+export async function changeUserPassword(payload) {
+  const session = getAuthSession();
+  if (!session?.token) {
+    throw new Error("Not authenticated");
+  }
+
+  const response = await fetch(`${API_PREFIX}/users/change-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.token}`
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to change password");
+  }
+
+  return data;
+}

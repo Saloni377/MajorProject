@@ -305,7 +305,7 @@ export default function UserDashboard() {
 
 	return (
 		<main className="dashboard-layout">
-			<aside className="dashboard-sidebar">
+			<aside className="dashboard-sidebar history-sidebar">
 				<div className="dashboard-brand">
 					<div className="dashboard-logo">AI</div>
 					<div>
@@ -314,11 +314,11 @@ export default function UserDashboard() {
 					</div>
 				</div>
 
-				<nav className="dashboard-nav">
+				<nav className="dashboard-nav history-nav">
 					<button className="active">Dashboard</button>
 					<button type="button" onClick={() => navigate("/history-trends")}>History &amp; Trends</button>
 					<button>Insights &amp; Reports</button>
-					<button>Settings</button>
+					<button type="button" onClick={() => navigate("/settings")}>Settings</button>
 				</nav>
 
 				<div className="system-status">
@@ -340,10 +340,10 @@ export default function UserDashboard() {
 					</div>
 
 					<div className="dashboard-actions">
-						<button type="button" className="primary-btn" onClick={handleLogout}>Logout</button>
+						<button type="button" className="dashboard-secondary-btn" onClick={handleLogout}>Log Off</button>
 						<button
 							type="button"
-							className="primary-btn"
+							className="dashboard-primary-btn"
 							onClick={() => navigate("/analysis")}
 						>
 							Start Analysis

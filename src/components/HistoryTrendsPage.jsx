@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { clearAuthSession, fetchDashboardSummary, getAuthSession } from "../services/authService";
+import "../styles/Dashboard.css";
 import "../styles/HistoryTrends.css";
-import {
-  clearAuthSession,
-  fetchDashboardSummary,
-  getAuthSession
-} from "../services/authService";
 
-function clamp(min, value, max) {
-  return Math.max(min, Math.min(max, value));
+function toNumberOrNull(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 function average(values) {
@@ -17,401 +16,379 @@ function average(values) {
   return valid.reduce((sum, value) => sum + value, 0) / valid.length;
 }
 
-function toNullableNumber(value) {
-  if (value === null || value === undefined || value === "") return null;
-  const numericValue = Number(value);
-  return Number.isFinite(numericValue) ? numericValue : null;
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
 }
 
-function formatRangeDate(dateInput) {
-  return new Date(dateInput).toLocaleDateString("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric"
-  });
+function formatNumber(value, digits = 0) {
+  return Number.isFinite(value) ? Number(value).toFixed(digits) : "--";
 }
 
-function buildLinePath(values, width, height, min = 0, max = 100, padding = 14) {
-  const innerWidth = width - padding * 2;
-  const innerHeight = height - padding * 2;
-  if (innerWidth <= 0 || innerHeight <= 0) return "";
+function formatDate(dateInput) {
+  const date = new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+}
 
+function buildPath(values, width, height, min, max, pad = 18) {
+  const innerWidth = Math.max(width - pad * 2, 1);
+  const innerHeight = Math.max(height - pad * 2, 1);
+  const total = Math.max(values.length - 1, 1);
+  const points = [];
   let path = "";
-  values.forEach((value, index) => {
-    if (!Number.isFinite(value)) return;
+  let started = false;
 
-    const x = padding + (values.length <= 1 ? innerWidth / 2 : (index * innerWidth) / (values.length - 1));
-    const ratio = max === min ? 0 : (value - min) / (max - min);
-    const y = padding + (1 - clamp(0, ratio, 1)) * innerHeight;
-    path += `${path ? " L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`;
+  values.forEach((value, index) => {
+    if (!Number.isFinite(value)) {
+      started = false;
+      return;
+    }
+
+    const x = pad + (values.length <= 1 ? innerWidth / 2 : (index / total) * innerWidth);
+    const ratio = (value - min) / (max - min || 1);
+    const y = pad + (1 - clamp(ratio, 0, 1)) * innerHeight;
+    points.push({ x, y, value });
+    path += `${started ? " L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`;
+    started = true;
   });
 
-  return path;
+  return { path, points };
 }
 
-function buildLinePoints(values, width, height, min = 0, max = 100, padding = 14) {
-  const innerWidth = width - padding * 2;
-  const innerHeight = height - padding * 2;
-  if (innerWidth <= 0 || innerHeight <= 0) return [];
+function buildConicGradient(parts, fallback = "#e5ebf8") {
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  if (!total) return `conic-gradient(${fallback} 0 100%)`;
 
-  return values
-    .map((value, index) => {
-      if (!Number.isFinite(value)) return null;
+  let cursor = 0;
+  const stops = parts.map((part) => {
+    const start = cursor;
+    cursor += (part.value / total) * 100;
+    return `${part.color} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+  });
 
-      const x = padding + (values.length <= 1 ? innerWidth / 2 : (index * innerWidth) / (values.length - 1));
-      const ratio = max === min ? 0 : (value - min) / (max - min);
-      const y = padding + (1 - clamp(0, ratio, 1)) * innerHeight;
-      return { x, y };
-    })
-    .filter(Boolean);
-}
-
-function buildAreaPath(values, width, height, min = 0, max = 100, padding = 14) {
-  const points = buildLinePoints(values, width, height, min, max, padding);
-  if (points.length === 0) return "";
-
-  const baseY = height - padding;
-  return `M ${points[0].x.toFixed(2)} ${baseY.toFixed(2)} L ${points
-    .map((point) => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
-    .join(" L ")} L ${points[points.length - 1].x.toFixed(2)} ${baseY.toFixed(2)} Z`;
-}
-
-function pickAxisTicks(labels, count = 4) {
-  if (!Array.isArray(labels) || labels.length === 0) return [];
-  if (labels.length <= count) return labels;
-
-  const indices = [];
-  for (let i = 0; i < count; i += 1) {
-    indices.push(Math.round((i * (labels.length - 1)) / (count - 1)));
-  }
-
-  return [...new Set(indices)].map((index) => labels[index]);
+  return `conic-gradient(${stops.join(", ")})`;
 }
 
 export default function HistoryTrendsPage() {
   const navigate = useNavigate();
   const session = getAuthSession();
+
+  const [range, setRange] = useState("1w");
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [selectedRange, setSelectedRange] = useState("1w");
-
-  const rangeOptions = [
-    { key: "1w", label: "1 Week" },
-    { key: "1m", label: "1 Month" }
-  ];
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    let mounted = true;
     setLoading(true);
+    setError("");
 
-    fetchDashboardSummary(selectedRange)
-      .then((data) => {
-        if (active) setDashboard(data);
+    fetchDashboardSummary(range)
+      .then((payload) => {
+        if (mounted) setDashboard(payload);
+      })
+      .catch((requestError) => {
+        if (mounted) setError(requestError?.message || "Failed to load history and trends.");
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (mounted) setLoading(false);
       });
 
     return () => {
-      active = false;
+      mounted = false;
     };
-  }, [selectedRange]);
+  }, [range]);
 
   const userName = dashboard?.user?.name || session?.user?.name || "User";
-  const trend = Array.isArray(dashboard?.weekly_trend) ? dashboard.weekly_trend : [];
-  const historyTrends = dashboard?.history_trends || {};
+  const weeklyTrend = Array.isArray(dashboard?.weekly_trend) ? dashboard.weekly_trend : [];
+  const trends = dashboard?.history_trends || {};
 
-  const stressValues = useMemo(() => {
-    if (Array.isArray(historyTrends.stress) && historyTrends.stress.length > 0) {
-      return historyTrends.stress.map((value) => Number(value) || 0);
-    }
-    return trend.map((row) => Number(row.value) || 0);
-  }, [historyTrends, trend]);
+  const labels = Array.isArray(trends.labels) && trends.labels.length > 0
+    ? trends.labels
+    : weeklyTrend.map((row) => row.day_label || "");
 
-  const stressPath = stressValues
-    .map((value, index) => {
-      const spacing = stressValues.length > 1 ? 468 / (stressValues.length - 1) : 0;
-      const x = 26 + index * spacing;
-      const y = 150 - value;
-      return `${index === 0 ? "M" : "L"}${x},${y}`;
-    })
-    .join(" ");
+  const stressSeries = (Array.isArray(trends.stress) ? trends.stress : weeklyTrend.map((row) => row.value)).map((value) => {
+    const numeric = toNumberOrNull(value);
+    return Number.isFinite(numeric) ? numeric : 0;
+  });
 
-  // Stress series uses 0 as no-analysis placeholder for a day.
-  // Summary metrics must use only days where analysis actually happened.
-  const stressDaysWithAnalysis = stressValues.filter((value) => Number.isFinite(value) && value > 0);
-  const averageStress = stressDaysWithAnalysis.length > 0
-    ? Math.round(stressDaysWithAnalysis.reduce((sum, value) => sum + value, 0) / stressDaysWithAnalysis.length)
-    : null;
-  const highestStress = stressDaysWithAnalysis.length > 0 ? Math.max(...stressDaysWithAnalysis) : null;
-  const labels = Array.isArray(historyTrends.labels) && historyTrends.labels.length > 0
-    ? historyTrends.labels
-    : trend.map((row) => row.day_label);
+  const moodSeries = (Array.isArray(trends.mood) ? trends.mood : []).map(toNumberOrNull);
+  const sleepSeries = (Array.isArray(trends.sleep) ? trends.sleep : []).map(toNumberOrNull);
+  const supportSeries = (Array.isArray(trends.support) ? trends.support : []).map(toNumberOrNull);
+  const studySeries = (Array.isArray(trends.study) ? trends.study : []).map(toNumberOrNull);
+  const needsSeries = (Array.isArray(trends.needs) ? trends.needs : []).map(toNumberOrNull);
+
+  const analyzedStress = stressSeries.filter((value) => Number.isFinite(value) && value > 0);
+  const averageStress = average(analyzedStress);
+  const highestStress = analyzedStress.length > 0 ? Math.max(...analyzedStress) : null;
+  const lowDays = analyzedStress.filter((value) => value < 34).length;
+  const mediumDays = analyzedStress.filter((value) => value >= 34 && value < 67).length;
+  const highDays = analyzedStress.filter((value) => value >= 67).length;
+  const totalAnalyzed = analyzedStress.length;
+
+  const stressChart = useMemo(() => buildPath(stressSeries, 780, 270, 0, 100, 24), [stressSeries]);
+  const moodChart = useMemo(() => {
+    const moodValues = moodSeries.map((value) => (Number.isFinite(value) ? value * 2 : null));
+    const sleepValues = sleepSeries.map((value) => (Number.isFinite(value) ? clamp(value, 0, 10) : null));
+    return {
+      mood: buildPath(moodValues, 660, 230, 0, 10, 22),
+      sleep: buildPath(sleepValues, 660, 230, 0, 10, 22)
+    };
+  }, [moodSeries, sleepSeries]);
 
   const rangeText = useMemo(() => {
-    if (trend.length > 0 && trend[0]?.day && trend[trend.length - 1]?.day) {
-      const start = formatRangeDate(trend[0].day);
-      const end = formatRangeDate(trend[trend.length - 1].day);
-      return `${start} - ${end}`;
-    }
+    if (!weeklyTrend.length) return "No date range";
+    const start = formatDate(weeklyTrend[0]?.day);
+    const end = formatDate(weeklyTrend[weeklyTrend.length - 1]?.day);
+    return start && end ? `${start} - ${end}` : "No date range";
+  }, [weeklyTrend]);
 
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setDate(endDate.getDate() - 6);
-    return `${formatRangeDate(startDate)} - ${formatRangeDate(endDate)}`;
-  }, [trend]);
+  const stressDonutStyle = useMemo(() => buildConicGradient([
+    { value: lowDays, color: "#69cfa4" },
+    { value: mediumDays, color: "#ffbe49" },
+    { value: highDays, color: "#ff7464" }
+  ]), [lowDays, mediumDays, highDays]);
 
-  const moodValues = Array.isArray(historyTrends.mood) ? historyTrends.mood.map(toNullableNumber) : [];
-  const sleepValues = Array.isArray(historyTrends.sleep) ? historyTrends.sleep.map(toNullableNumber) : [];
-  const supportValues = Array.isArray(historyTrends.support) ? historyTrends.support.map(toNullableNumber) : [];
-  const studyValues = Array.isArray(historyTrends.study) ? historyTrends.study.map(toNullableNumber) : [];
-  const needsValues = Array.isArray(historyTrends.needs) ? historyTrends.needs.map(toNullableNumber) : [];
-  const highStressValues = Array.isArray(historyTrends.high_stress)
-    ? historyTrends.high_stress.map((value) => Number(value) || 0)
-    : [];
-
-  const highStressDays = highStressValues.length > 0
-    ? highStressValues.filter((value) => value > 0).length
-    : stressValues.filter((value) => value >= 67).length;
-
-  const sleepAvg = average(sleepValues);
-  const supportAvg = average(supportValues);
-  const studyAvg = average(studyValues);
-  const needsAvg = average(needsValues);
-  const axisLabels = labels.length > 0 ? labels : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const moodSleepRows = axisLabels
-    .map((label, index) => ({
-      label,
-      mood: Number.isFinite(moodValues[index]) ? moodValues[index] : null,
-      sleep: Number.isFinite(sleepValues[index]) ? sleepValues[index] : null
-    }))
-    .filter((row) => Number.isFinite(row.mood) || Number.isFinite(row.sleep));
-
-  const moodSleepLabels = moodSleepRows.map((row) => row.label);
-  const moodSeries = moodSleepRows.map((row) => row.mood);
-  const sleepSeries = moodSleepRows.map((row) => row.sleep);
-
-  const supportRows = axisLabels
-    .map((label, index) => ({ label, value: Number.isFinite(supportValues[index]) ? supportValues[index] : null }))
-    .filter((row) => Number.isFinite(row.value));
-  const studyRows = axisLabels
-    .map((label, index) => ({ label, value: Number.isFinite(studyValues[index]) ? studyValues[index] : null }))
-    .filter((row) => Number.isFinite(row.value));
-  const needsRows = axisLabels
-    .map((label, index) => ({ label, value: Number.isFinite(needsValues[index]) ? needsValues[index] : null }))
-    .filter((row) => Number.isFinite(row.value));
-  const sleepRows = axisLabels
-    .map((label, index) => ({ label, value: Number.isFinite(sleepValues[index]) ? sleepValues[index] : null }))
-    .filter((row) => Number.isFinite(row.value));
-
-  const moodSleepTicks = pickAxisTicks(moodSleepLabels, 6);
-
-  const lifestyleCharts = [
-    {
-      key: "sleep",
-      title: "Sleep",
-      average: sleepAvg,
-      values: sleepRows.map((row) => row.value),
-      labels: sleepRows.map((row) => row.label)
-    },
-    {
-      key: "support",
-      title: "Support",
-      average: supportAvg,
-      values: supportRows.map((row) => row.value),
-      labels: supportRows.map((row) => row.label)
-    },
-    {
-      key: "study",
-      title: "Study",
-      average: studyAvg,
-      values: studyRows.map((row) => row.value),
-      labels: studyRows.map((row) => row.label)
-    },
-    {
-      key: "needs",
-      title: "Needs",
-      average: needsAvg,
-      values: needsRows.map((row) => row.value),
-      labels: needsRows.map((row) => row.label)
-    }
+  const stressBreakdown = totalAnalyzed > 0 ? [
+    { label: "Low", value: Math.round((lowDays / totalAnalyzed) * 100), color: "#69cfa4" },
+    { label: "Medium", value: Math.round((mediumDays / totalAnalyzed) * 100), color: "#ffbe49" },
+    { label: "High", value: Math.round((highDays / totalAnalyzed) * 100), color: "#ff7464" }
+  ] : [
+    { label: "Low", value: 0, color: "#69cfa4" },
+    { label: "Medium", value: 0, color: "#ffbe49" },
+    { label: "High", value: 0, color: "#ff7464" }
   ];
 
-  const handleLogout = () => {
+  const lifestyleItems = [
+    { label: "Sleep", value: average(sleepSeries), color: "#6fb0ff" },
+    { label: "Support", value: average(supportSeries), color: "#66d0ae" },
+    { label: "Study", value: average(studySeries), color: "#8d97ff" },
+    { label: "Needs", value: average(needsSeries), color: "#ffbe49" }
+  ];
+
+  const onLogout = () => {
     clearAuthSession();
     navigate("/", { replace: true });
   };
 
   return (
-    <main className="history-layout">
-      <aside className="history-sidebar">
-        <div className="history-brand">
-          <div className="history-logo">AI</div>
+    <main className="dashboard-layout history-page">
+      <aside className="dashboard-sidebar history-sidebar">
+        <div className="dashboard-brand">
+          <div className="dashboard-logo">AI</div>
           <div>
             <h2>AI Health Monitor</h2>
             <p>Stress &amp; Wellness System</p>
           </div>
         </div>
 
-        <nav className="history-nav">
+        <nav className="dashboard-nav history-nav">
           <button type="button" onClick={() => navigate("/dashboard")}>Dashboard</button>
           <button type="button" className="active">History &amp; Trends</button>
-          <button type="button">Insights &amp; Reports</button>
-          <button type="button">Settings</button>
+          <button type="button" onClick={() => navigate("/analysis")}>Insights &amp; Analysis</button>
+          <button type="button" onClick={() => navigate("/settings")}>Settings</button>
         </nav>
+
+        <div className="system-status">
+          <h3>System Status</h3>
+          <p>All models active</p>
+          <ul>
+            <li>Posture AI <span>Active</span></li>
+            <li>Voice AI <span>Active</span></li>
+            <li>Text AI <span>Active</span></li>
+          </ul>
+        </div>
       </aside>
 
-      <section className="history-main">
-        <header className="history-header">
-          <div>
-            <h1>History &amp; Trends for {userName}</h1>
-            <p>View your stress levels and health trends over time</p>
+      <section className="dashboard-main history-content">
+        <header className="history-topbar">
+          <div className="history-title-wrap">
+            <div className="history-brand-badge">AI</div>
+            <div>
+              <h1>History &amp; Trends</h1>
+              <p>{userName}</p>
+            </div>
           </div>
-          <div className="history-actions">
-            <button type="button" className="history-logout" onClick={handleLogout}>Logout</button>
+
+          <div className="history-toolbar">
+            <div className="history-range-group" role="tablist" aria-label="Trend range">
+              <button type="button" className={range === "1w" ? "active" : ""} onClick={() => setRange("1w")}>1 Week</button>
+              <button type="button" className={range === "1m" ? "active" : ""} onClick={() => setRange("1m")}>1 Month</button>
+            </div>
+            <button type="button" className="history-primary-btn" onClick={onLogout}>Logout</button>
           </div>
         </header>
 
-        <section className="history-toolbar">
-          <div className="history-range-buttons">
-            {rangeOptions.map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                className={selectedRange === option.key ? "active" : ""}
-                onClick={() => setSelectedRange(option.key)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <div className="history-toolbar-right">
-            <button type="button" className="history-date">{rangeText}</button>
-          </div>
-        </section>
+        <div className="history-meta-row">{rangeText}</div>
 
-        {loading ? <p>Loading history...</p> : null}
+        {loading ? <div className="history-state">Loading history...</div> : null}
+        {!loading && error ? <div className="history-state error">{error}</div> : null}
 
-        <section className="history-grid-top">
-          <article className="history-card trend-main">
-            <h3>Stress Level Trends</h3>
-            <svg viewBox="0 0 520 190" className="history-line-chart" role="img" aria-label="Stress trend chart">
-              <path d={stressPath} />
-              {stressValues.map((value, index) => {
-                const spacing = stressValues.length > 1 ? 468 / (stressValues.length - 1) : 0;
-                const x = 26 + index * spacing;
-                const y = 150 - value;
-                return <circle key={`stress-${index}`} cx={x} cy={y} r="4" />;
-              })}
-            </svg>
-            <div className="history-axis-labels">
-              {labels.map((label, index) => (
-                <span key={`axis-${index}`}>{label}</span>
-              ))}
-            </div>
-          </article>
-
-          <article className="history-card summary-main">
-            <div className="summary-metrics">
-              <div>
-                <strong>{Number.isFinite(averageStress) ? averageStress : "--"}</strong>
-                <span>Average Stress</span>
-              </div>
-              <div>
-                <strong>{Number.isFinite(highestStress) ? highestStress : "--"}</strong>
-                <span>Highest Stress</span>
-              </div>
-              <div>
-                <strong>{highStressDays}</strong>
-                <span>High Stress Days</span>
-              </div>
-            </div>
-            <h4>High Stress Days</h4>
-            <div className="summary-bars" style={{ gridTemplateColumns: `repeat(${Math.max((highStressValues.length > 0 ? highStressValues : stressValues).length, 1)}, 1fr)` }}>
-              {(highStressValues.length > 0 ? highStressValues : stressValues).map((value, index) => (
-                <div key={`bar-${index}`} className="bar-column">
-                  <span style={{ height: `${clamp(12, (Number(value) || 0) * 20, 100)}%` }} />
+        {!loading && !error ? (
+          <>
+            <section className="history-stats-grid">
+              <article className="history-stat-card">
+                <div className="history-stat-icon stat-blue">◎</div>
+                <div>
+                  <span>Avg Stress</span>
+                  <strong>{formatNumber(averageStress, 0)}</strong>
                 </div>
-              ))}
-            </div>
-          </article>
-        </section>
+                <div className="history-stat-arrow">→</div>
+              </article>
 
-        <section className="history-grid-bottom">
-          <article className="history-card">
-            <h3>Mood &amp; Sleep Patterns</h3>
-            <p className="mood-subtitle">Mood / Sleep</p>
-            <div className="mood-sleep-legend">
-              <span><i className="legend-dot mood" />Mood</span>
-              <span><i className="legend-dot sleep" />Sleep</span>
-            </div>
-            <div className="mood-bars-wrap" role="img" aria-label="Mood and sleep grouped bars chart">
-              <div className="mood-y-axis">
-                {[5, 4, 3, 2].map((tick) => (
-                  <span key={`mood-y-${tick}`}>{tick}</span>
-                ))}
-              </div>
-              <div className="mood-bars-grid" style={{ gridTemplateColumns: `repeat(${Math.max(moodSleepLabels.length, 1)}, 1fr)` }}>
-                {moodSleepLabels.length === 0 ? <p className="chart-empty">No mood/sleep data for this range.</p> : null}
-                {moodSleepLabels.map((label, index) => {
-                  const moodValue = moodSeries[index];
-                  const sleepValue = sleepSeries[index];
-                  return (
-                    <div key={`mood-bar-${label}-${index}`} className="mood-bar-pair">
-                      <span className="mood-bar mood" style={{ height: `${Number.isFinite(moodValue) ? clamp(10, (moodValue / 5) * 100, 100) : 0}%`, opacity: Number.isFinite(moodValue) ? 1 : 0 }} />
-                      <span className="mood-bar sleep" style={{ height: `${Number.isFinite(sleepValue) ? clamp(10, (sleepValue / 5) * 100, 100) : 0}%`, opacity: Number.isFinite(sleepValue) ? 1 : 0 }} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="history-axis-labels small axis-spaced">
-              {moodSleepTicks.map((label, index) => (
-                <span key={`ms-${index}`}>{label}</span>
-              ))}
-            </div>
-          </article>
+              <article className="history-stat-card">
+                <div className="history-stat-icon stat-amber">▲</div>
+                <div>
+                  <span>Highest</span>
+                  <strong>{formatNumber(highestStress, 0)}</strong>
+                </div>
+                <div className="history-stat-arrow">→</div>
+              </article>
 
-          <article className="history-card lifestyle-grid-wrap">
-            <h3>Lifestyle Scores Overview</h3>
-            <div className="lifestyle-mini-grid">
-              {lifestyleCharts.map((chart) => {
-                const miniPath = buildLinePath(chart.values, 290, 120, 0, 5, 14);
-                const miniAreaPath = buildAreaPath(chart.values, 290, 120, 0, 5, 14);
-                const miniPoints = buildLinePoints(chart.values, 290, 120, 0, 5, 14);
-                const chartAvg = Number.isFinite(chart.average) ? chart.average.toFixed(1) : "--";
-                const chartTicks = pickAxisTicks(chart.labels, 4);
+              <article className="history-stat-card">
+                <div className="history-stat-icon stat-gold">☼</div>
+                <div>
+                  <span>Low Days</span>
+                  <strong>{lowDays}</strong>
+                </div>
+                <div className="history-stat-arrow">→</div>
+              </article>
 
-                return (
-                  <div className="mini-card" key={chart.key}>
-                    <div className="mini-card-header">
-                      <div>
-                        <h4>{chart.title}</h4>
-                        <p>Average {chartAvg}</p>
-                      </div>
-                      <strong>{chartAvg}</strong>
-                    </div>
-                    <svg viewBox="0 0 290 120" className="mini-line-chart" role="img" aria-label={`${chart.title} trend chart`}>
-                      <line x1="14" y1="14" x2="14" y2="108" className="chart-axis" />
-                      <line x1="14" y1="108" x2="276" y2="108" className="chart-axis" />
-                      <path d={miniAreaPath} className="mini-area" />
-                      <path d={miniPath} className="mini-line" />
-                      {miniPoints.map((point, index) => (
-                        <circle key={`${chart.key}-point-${index}`} cx={point.x} cy={point.y} r="2.6" className="mini-point" />
+              <article className="history-stat-card">
+                <div className="history-stat-icon stat-red">▲</div>
+                <div>
+                  <span>High Days</span>
+                  <strong>{highDays}</strong>
+                </div>
+                <div className="history-stat-arrow">→</div>
+              </article>
+            </section>
+
+            <section className="history-grid-row">
+              <article className="history-card history-trend-card">
+                <div className="history-card-head">
+                  <div>
+                    <h2>Stress Trend</h2>
+                    <p>Last {range === "1m" ? "30" : "7"} Days</p>
+                  </div>
+                  <span className="history-date-pill">{rangeText}</span>
+                </div>
+
+                {stressSeries.length === 0 ? (
+                  <p className="history-empty">No stress data available for this range.</p>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 780 270" className="history-stress-chart" role="img" aria-label="Stress trend chart">
+                      <defs>
+                        <linearGradient id="stressGlow" x1="0" x2="0" y1="0" y2="1">
+                          <stop offset="0%" stopColor="#ffbb43" stopOpacity="0.28" />
+                          <stop offset="100%" stopColor="#ffbb43" stopOpacity="0.02" />
+                        </linearGradient>
+                      </defs>
+                      <path className="history-stress-area" d={`${stressChart.path} L 744 246 L 36 246 Z`} />
+                      <path className="history-stress-line" d={stressChart.path} />
+                      {stressChart.points.map((point, index) => (
+                        <circle key={`stress-${index}`} cx={point.x} cy={point.y} r="4" className="history-stress-point" />
                       ))}
                     </svg>
-                    <div className="mini-axis-labels">
-                      {chartTicks.map((label, index) => (
-                        <span key={`${chart.key}-tick-${index}`}>{label}</span>
+
+                    <div className="history-axis-labels">
+                      {labels.map((label, index) => (
+                        <span key={`stress-label-${index}`}>{label || "-"}</span>
                       ))}
                     </div>
-                    {chart.values.length === 0 ? <p className="chart-empty mini">No data in range.</p> : null}
+                  </>
+                )}
+              </article>
+
+              <article className="history-card history-breakdown-card">
+                <h2>Stress Breakdown</h2>
+                <div className="history-donut-wrap">
+                  <div className="history-donut" style={{ background: stressDonutStyle }}>
+                    <div className="history-donut-hole">
+                      <strong>{Number.isFinite(averageStress) ? Math.round(averageStress) : 0}%</strong>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </article>
-        </section>
+
+                  <div className="history-breakdown-side">
+                    {stressBreakdown.map((item) => (
+                      <div className="history-breakdown-item" key={item.label}>
+                        <span className="history-breakdown-percent">{item.value}%</span>
+                        <span className="history-breakdown-dot" style={{ background: item.color }} />
+                        <span className="history-breakdown-label">{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="history-breakdown-legend">
+                  {stressBreakdown.map((item) => (
+                    <div key={`legend-${item.label}`}>
+                      <i style={{ background: item.color }} />
+                      <span>{item.label}</span>
+                      <strong>{item.value}%</strong>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </section>
+
+            <section className="history-grid-row history-grid-bottom">
+              <article className="history-card history-mood-card">
+                <h2>Mood vs Sleep</h2>
+                <div className="history-mini-legend">
+                  <span><i className="legend mood" />Mood</span>
+                  <span><i className="legend sleep" />Sleep</span>
+                </div>
+
+                {moodSeries.every((value) => !Number.isFinite(value)) && sleepSeries.every((value) => !Number.isFinite(value)) ? (
+                  <p className="history-empty">No mood or sleep data available for this range.</p>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 660 230" className="history-mood-chart" role="img" aria-label="Mood versus sleep chart">
+                      <path className="history-mood-line mood" d={moodChart.mood.path} />
+                      <path className="history-mood-line sleep" d={moodChart.sleep.path} />
+                      {moodChart.mood.points.map((point, index) => (
+                        <circle key={`mood-${index}`} cx={point.x} cy={point.y} r="3.6" className="history-mood-point mood" />
+                      ))}
+                      {moodChart.sleep.points.map((point, index) => (
+                        <circle key={`sleep-${index}`} cx={point.x} cy={point.y} r="3.6" className="history-mood-point sleep" />
+                      ))}
+                    </svg>
+
+                    <div className="history-axis-labels small">
+                      {labels.map((label, index) => (
+                        <span key={`mood-label-${index}`}>{label || "-"}</span>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </article>
+
+              <article className="history-card history-lifestyle-card">
+                <h2>Lifestyle Scores</h2>
+
+                <div className="history-lifestyle-list">
+                  {lifestyleItems.map((item) => {
+                    const percent = Number.isFinite(item.value) ? clamp((item.value / 5) * 100, 0, 100) : 0;
+                    return (
+                      <div className="history-lifestyle-row" key={item.label}>
+                        <div className="history-lifestyle-label">
+                          <span className="history-lifestyle-dot" style={{ background: item.color }} />
+                          <span>{item.label}</span>
+                        </div>
+                        <div className="history-lifestyle-track">
+                          <span style={{ width: `${percent}%`, background: item.color }} />
+                        </div>
+                        <strong>{formatNumber(item.value ? (item.value / 5) * 100 : null, 0)}%</strong>
+                      </div>
+                    );
+                  })}
+                </div>
+              </article>
+            </section>
+          </>
+        ) : null}
       </section>
     </main>
   );
